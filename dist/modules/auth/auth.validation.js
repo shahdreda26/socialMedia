@@ -33,12 +33,13 @@ var __importStar = (this && this.__importStar) || (function () {
     };
 })();
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.signInSchema = exports.signUpSchema = void 0;
+exports.resendOtpSchema = exports.confirmEmailSchema = exports.signInSchema = exports.signUpSchema = void 0;
 const z = __importStar(require("zod"));
 const user_enum_1 = require("../../common/enums/user.enum");
 exports.signUpSchema = {
     body: z.object({
-        userName: z.string().min(3).max(20),
+        firstName: z.string().min(3).max(20),
+        lastName: z.string().min(3).max(20),
         password: z.string().min(6).max(25),
         cpassword: z.string().min(6).max(25),
         email: z.string({ error: "email is requited" }).email(),
@@ -46,17 +47,31 @@ exports.signUpSchema = {
         gender: z.enum(user_enum_1.genderEnum).optional(),
         address: z.string().min(5).max(20).optional(),
         age: z.number().min(18).max(70)
-    }).refine((data) => {
-        return data.password === data.cpassword;
-    }, {
-        error: "password not match ",
-        path: ["cpassword"]
+    }).refine((data) => data.password === data.cpassword, {
+        message: "password do not match",
+        path: ['cpassword'],
+        when(payload) {
+            return z.object({
+                password: z.string().min(6, "password must be at least 6 characters long"),
+                cpasswrod: z.string().min(6, "cpassword must be at least 6 characters long")
+            }).safeParse(payload.value).success;
+        }
     })
 };
 exports.signInSchema = {
     body: z.object({
         password: z.string().min(6).max(25),
-        cpassword: z.string().min(6).max(25),
-        email: z.string({ error: "email is requited" }).email(),
+        email: z.string({ error: "email is requited" }),
+    })
+};
+exports.confirmEmailSchema = {
+    body: z.object({
+        code: z.string().regex(/^\d{6}$/),
+        email: z.string({ error: "email is requited" }),
+    })
+};
+exports.resendOtpSchema = {
+    body: z.object({
+        email: z.string({ error: "email is requited" }),
     })
 };

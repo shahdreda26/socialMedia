@@ -4,7 +4,9 @@ import { genderEnum } from "../../common/enums/user.enum"
 export const signUpSchema =
 {
     body: z.object({
-        userName : z.string().min(3).max(20),
+        //userName : z.string().min(3).max(20),
+        firstName : z.string().min(3).max(20),
+        lastName : z.string().min(3).max(20),
         password: z.string().min(6).max(25),
         cpassword: z.string().min(6).max(25),
         email:z.string({error: "email is requited"}).email(),
@@ -13,12 +15,15 @@ export const signUpSchema =
         address:z.string().min(5).max(20).optional(),
         age:z.number().min(18).max(70)
 }).refine(//الى عندى صح fields بتاعت validation بتتنفذ امتى لو كل ال
-    (data)=>{
-        return data.password=== data.cpassword
-    },
-    {
-        error:"password not match ",
-        path:["cpassword"]
+    (data)=>data.password === data.cpassword,{
+        message:"password do not match",
+        path:['cpassword'],
+        when(payload){
+            return z.object({
+                password:z.string().min(6,"password must be at least 6 characters long"),
+                cpasswrod:z.string().min(6,"cpassword must be at least 6 characters long")
+            }).safeParse(payload.value).success
+        }
     }
 )
 }
@@ -30,11 +35,27 @@ export const signInSchema =
 {
     body: z.object({ 
         password: z.string().min(6).max(25),
-        cpassword: z.string().min(6).max(25),
-        email:z.string({error: "email is requited"}).email(),
+        email:z.string({error: "email is requited"}),
        
 })}
-export type ISignInType = z.infer<typeof signUpSchema.body> 
+export type ISignInType = z.infer<typeof signInSchema.body> 
+
+export const confirmEmailSchema =
+{
+    body: z.object({ 
+        code: z.string().regex(/^\d{6}$/),
+        email:z.string({error: "email is requited"}),
+       
+})}
+export type confirmEmailType = z.infer<typeof confirmEmailSchema.body> 
+
+export const resendOtpSchema =
+{
+    body: z.object({ 
+        email:z.string({error: "email is requited"}),   
+})}
+export type resendOtpType = z.infer<typeof resendOtpSchema.body> 
+
 // .superRefine(   // اكتر من condition 
 //     (data,ctx)=>{
 //         if(data.password!==data.cpassword){

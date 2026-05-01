@@ -9,17 +9,24 @@ class baseRepository {
     async create(data) {
         return this.model.create(data);
     }
+    async findById(id) {
+        return this.model.findById(id);
+    }
     async findOne({ filter, projection }) {
         return this.model.findOne(filter, projection);
     }
-    async findById({ id, projection }) {
-        return this.model.findById(id, projection);
-    }
     async find({ filter, projection, options, }) {
-        return this.model.find(filter, projection, options);
+        return this.model.find(filter, projection)
+            .sort(options?.sort)
+            .skip(options?.skip)
+            .limit(options?.limit)
+            .populate(options?.populate);
+    }
+    async findByIdAndUpdate({ id, update, options }) {
+        return this.model.findByIdAndUpdate(id, update, { new: true, ...options });
     }
     async findOneAndUpdate({ filter, update, options }) {
-        return this.model.findOneAndUpdate(filter, update, options = { new: true });
+        return this.model.findByIdAndUpdate(filter, update, { new: true, ...options });
     }
     async findOneAndDelete({ filter, options }) {
         return this.model.findOneAndDelete(filter, options);

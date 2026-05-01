@@ -1,20 +1,26 @@
 
-import jwt, { VerifyOptions, SignOptions } from "jsonwebtoken"
+import jwt, { VerifyOptions, SignOptions, Secret, JwtPayload } from "jsonwebtoken"
 
-export const generate_token = ({ payload, secret_key, options = {} }:
+class TokenService{
+
+      constructor(){}
+      generate_token = ({ payload, secret_key, options}:
       {
             payload: object,
-            secret_key: string,
+            secret_key: Secret,
             options?: SignOptions
       }) => {
       return jwt.sign(payload, secret_key, options)
 }
 
-export const verify_token = ({ token, secret_key, options = {} }:
+      verify_token = ({ token, secret_key, options}:
       {
             token: string,
-            secret_key: string,
+            secret_key: Secret,
             options?: VerifyOptions
-      }) => {
-      return jwt.verify(token, secret_key, options)
+      }):JwtPayload => {
+      return jwt.verify(token, secret_key, options) as JwtPayload
 } 
+} 
+
+export default  new TokenService()

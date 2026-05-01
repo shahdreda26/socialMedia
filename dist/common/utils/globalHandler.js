@@ -6,11 +6,13 @@ class AppError extends Error {
     constructor(message, statusCode) {
         super(message);
         this.message = message;
+        this.message = message;
+        this.cause = statusCode;
     }
 }
 exports.AppError = AppError;
 exports.global_error_handler = ((error, req, res, next) => {
-    res.status(error.statusCode || 500)
+    res.status(error.cause || 500)
         .json({
         message: error.message,
         stack: error.stack

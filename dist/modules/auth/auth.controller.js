@@ -38,7 +38,14 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.auth_router = void 0;
 const express_1 = __importDefault(require("express"));
-const userService = __importStar(require("./auth.service"));
+const auth_service_1 = __importDefault(require("./auth.service"));
 const schemaValidation = __importStar(require("./auth.validation"));
+const validation_1 = require("../../common/middelware/validation");
 exports.auth_router = (0, express_1.default)();
-exports.auth_router.post("/signup", Validation(schemaValidation.signUpSchema), userService.signUp);
+exports.auth_router.post("/signup", (0, validation_1.validation)(schemaValidation.signUpSchema), auth_service_1.default.signUp);
+exports.auth_router.post("/sign-in", (0, validation_1.validation)(schemaValidation.signInSchema), auth_service_1.default.signIn);
+exports.auth_router.patch("/confirm-email", (0, validation_1.validation)(schemaValidation.confirmEmailSchema), auth_service_1.default.confirmEmail);
+exports.auth_router.patch("/resend-otp", (0, validation_1.validation)(schemaValidation.resendOtpSchema), auth_service_1.default.resendOtp);
+exports.auth_router.post("/forget-password", auth_service_1.default.forgetPassword);
+exports.auth_router.post("/reset-password", auth_service_1.default.resetPassword);
+exports.auth_router.post("/signup/gmail", auth_service_1.default.signUpWithGmail);
